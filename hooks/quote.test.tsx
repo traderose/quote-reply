@@ -85,3 +85,30 @@ test('/quote with a mouse selection quotes exactly the selected lines', async ($
 
   expect(filledTexts).toEqual(['> - link A: 40%\n> - link B: 75%\n\n'])
 })
+
+test('clicking the reply link under a reply puts that reply in the prompt box', async ($, on) => {
+  const filledTexts: string[] = []
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+
+    return <Text>engine row</Text>
+  })
+  on('prompt.fill', (_, e) => {
+    filledTexts.push(e.text)
+
+    return { isFilled: true, text: e.text, cursor: e.text.length }
+  })
+
+  const ui = await $.ui.mount({
+    plugin: 'quote-reply',
+    component: 'AssistantMessage',
+    requestId: 'message-1',
+    surface: 'terminal',
+    props: { text: 'Line one\nLine two', isFirstOfReply: true },
+  })
+
+  expect((await ui.find({ type: 'Markdown' }))?.props.text).toBe('[reply](https://github.com/traderose/quote-reply#use)')
+  await ui.press({ key: 'reply', link: { href: 'https://github.com/traderose/quote-reply#use' } })
+  expect(filledTexts).toEqual(['> Line one\n> Line two\n\n'])
+  await ui.unmount()
+})

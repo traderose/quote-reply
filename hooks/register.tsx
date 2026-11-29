@@ -13,6 +13,11 @@ async function fillPrompt($: EngineInterface, quote: string): Promise<CommandRun
 }
 
 const TRANSCRIPT_ROWS_READ = 400
+// The fullscreen terminal delivers a plain click inside a transcript row only to a
+// Markdown link, not to a Button. A ctrl or cmd click still opens the href, so it
+// points at the usage notes.
+const REPLY_LINK_HREF = 'https://github.com/traderose/quote-reply#use'
+const REPLY_LINK_MARKDOWN = `[reply](${REPLY_LINK_HREF})`
 const USAGE =
   'Usage: /quote (your mouse selection, else the last reply), /quote 3 (third-latest reply), /quote tool (last tool output), /quote tool 2'
 
@@ -60,18 +65,18 @@ export const register: Register = on => {
       return row
     }
 
-    const { Box, Button } = $.ui.resolve(e)
+    const { Box, Markdown } = $.ui.resolve(e)
 
     return (
       <Box flexDirection="column">
         {row}
         <Box paddingLeft={2}>
-          <Button
+          <Markdown
             key="reply"
-            label="reply"
-            onPress={() => {
-              void $.prompt.fill({ text: formatQuote(replyText), mode: 'insert' })
-            }}
+            text={REPLY_LINK_MARKDOWN}
+            dimColor
+            pressableLinks={[REPLY_LINK_HREF]}
+            onLinkPress={() => $.prompt.fill({ text: formatQuote(replyText), mode: 'insert' })}
           />
         </Box>
       </Box>
