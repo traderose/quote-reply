@@ -74,7 +74,6 @@ export const register: Register = on => {
           <Markdown
             key="reply"
             text={REPLY_LINK_MARKDOWN}
-            dimColor
             pressableLinks={[REPLY_LINK_HREF]}
             onLinkPress={() => $.prompt.fill({ text: formatQuote(replyText), mode: 'insert' })}
           />

@@ -20,7 +20,7 @@ Answer `y` to add the marketplace, then pick a scope. From a shell: `claude plug
 | The latest Claude reply | `/quote` with nothing selected |
 | An earlier reply | `/quote 3` for the third-latest |
 | The latest tool output | `/quote tool`, or `/quote tool 2` for the one before |
-| A reply on screen | Click the dim `reply` link under it (a plain click; cmd-click opens this page) |
+| A reply on screen | Click the `reply` link under it (a plain click; cmd-click opens this page) |
 
 A quote from a reply keeps its first 3 lines and ends in `…` where it is cut. A quote from a selection keeps every line you selected. Claude still sees the whole conversation, so the quote only has to show which part you mean.
 
