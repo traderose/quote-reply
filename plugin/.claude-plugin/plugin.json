@@ -1,6 +1,6 @@
 {
   "name": "quote-reply",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Quote an earlier Claude reply, tool output or selected lines into the prompt box, to reply to it like in a chat app",
   "author": { "name": "Coplango" },
   "license": "MIT",

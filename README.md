@@ -26,19 +26,35 @@ A quote from a reply keeps its first 3 lines and ends in `…` where it is cut. 
 
 Mouse selection and the `reply` link need fullscreen mode: run `/tui fullscreen` (and `/tui default` to go back). `/quote` with a number works in either mode.
 
-## What it reads and sends
+## What the mod sends and where
 
-The mod sends nothing anywhere: it makes no network calls, runs no programs, writes no files and keeps nothing after the session.
+The mod sends nothing, to nowhere. It makes no network calls, starts no processes, writes no files and stores nothing, in this session or after it. The only place it puts text is your own prompt box in Claude Code (`prompt.fill`), and that text goes to Claude only if you send the prompt yourself, as part of your own message.
 
-| What | Claude Code call | Why |
-|---|---|---|
-| Reads the conversation | `$.session.messages` | `/quote` and `/quote tool` find the reply or tool output to quote, on your machine |
-| Reads your mouse selection | `$.ui.selection` (Claude Code's own call, not another plugin's) | `/quote` quotes the lines you selected |
-| Writes to your prompt box | `$.prompt.fill` | Puts the quote where you type; you decide whether to send it |
-| Adds the `/quote` command | `$.command.register` | Its hook on `command.run` answers only its own `/quote` command and leaves every other command alone |
-| Adds the `reply` link | `ui.render` on `AssistantMessage` | Draws a link under each reply and leaves the reply's text unchanged |
+## What it reads
 
-A quote reaches Claude only when you send the prompt yourself, as part of your own message.
+| Data | Call | Where in the code | Used for |
+|---|---|---|---|
+| Your mouse selection in the transcript | `ui.selection` | `hooks/register.tsx`, line 35 | `/quote` with no argument quotes the lines you selected |
+| The conversation so far | `session.messages` | `hooks/register.tsx`, `/quote` handler | `/quote N` and `/quote tool N` find the reply or tool output to quote |
+| The text of a reply on screen | `AssistantMessage` props | `hooks/register.tsx`, `reply` link | Clicking `reply` quotes that reply |
+
+What it reads stays in the mod's memory for that one command or click, goes only into your prompt box, and is never sent anywhere.
+
+## The calls this mod makes
+
+All of them are Claude Code's own mod API. None comes from another plugin, and the mod depends on no other plugin.
+
+- `ui.selection` (line 35): returns the text you last selected with the mouse in Claude Code's transcript. It only reads; it sends nothing and changes nothing.
+- `session.messages`: returns the conversation so far, from the current session on your machine. It only reads.
+- `prompt.fill`: puts text into your prompt box at the cursor. It doesn't send the prompt.
+- `command.register`: adds the `/quote` command.
+- `ui.resolve`: gives the elements used to draw the `reply` link.
+
+## What its hooks do
+
+- `command.run` (line 34): runs only for the mod's own `/quote` command. It answers that command itself and never sees, changes or blocks any other command, including another plugin's call to `command.run`.
+- `session.start`: registers the `/quote` command when a session starts, then lets the session start as normal.
+- `ui.render` on `AssistantMessage`: draws each Claude reply as Claude Code would, then adds a `reply` link under it. It doesn't change the reply's text.
 
 ## Development
 
