@@ -39,3 +39,7 @@ The mod sends nothing anywhere: it makes no network calls, runs no programs, wri
 | Adds the `reply` link | `ui.render` on `AssistantMessage` | Draws a link under each reply and leaves the reply's text unchanged |
 
 A quote reaches Claude only when you send the prompt yourself, as part of your own message.
+
+## Development
+
+The plugin itself is in `plugin/`, which is the folder to submit to the plugin directory. Tests are in `tests/`, outside the plugin, and run with `scripts/test.sh`.

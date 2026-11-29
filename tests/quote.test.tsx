@@ -1,7 +1,7 @@
 import type { SessionMessage } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
-import { findQuotedText, formatQuote, parseQuoteArgs } from './quote'
+import { findQuotedText, formatQuote, parseQuoteArgs } from '../plugin/hooks/quote'
 
 const TRANSCRIPT: SessionMessage[] = [
   { role: 'user', text: 'check the router', toolUses: [] },

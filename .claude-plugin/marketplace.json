@@ -2,5 +2,5 @@
   "name": "quote-reply",
   "owner": { "name": "Coplango" },
   "metadata": { "description": "Quote-reply for Claude Code: quote an earlier reply, tool output or selected lines into the prompt box" },
-  "plugins": [{ "name": "quote-reply", "source": "./" }]
+  "plugins": [{ "name": "quote-reply", "source": "./plugin" }]
 }
