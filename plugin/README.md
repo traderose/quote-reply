@@ -24,7 +24,7 @@ Answer `y` to add the marketplace, then pick a scope. From a shell: `claude plug
 
 A quote from a reply keeps its first 3 lines and ends in `…` where it is cut. A quote from a selection keeps every line you selected. Claude still sees the whole conversation, so the quote only has to show which part you mean.
 
-Mouse selection needs fullscreen mode: run `/tui fullscreen` (and `/tui default` to go back). The `reply` link and `/quote` with a number work in either mode.
+Everything here works in both the default and the fullscreen terminal mode.
 
 ## What the mod sends and where
 
