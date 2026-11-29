@@ -1,0 +1,87 @@
+import type { SessionMessage } from 'claude-code'
+import { expect, test } from 'claude-code/testing'
+
+import { findQuotedText, formatQuote, parseQuoteArgs } from './quote'
+
+const TRANSCRIPT: SessionMessage[] = [
+  { role: 'user', text: 'check the router', toolUses: [] },
+  {
+    role: 'assistant',
+    text: 'First reply',
+    toolUses: [{ tool_use_id: 't-rows: 12', tool: 'Bash', input: {}, text: 'rows: 12' }],
+  },
+  { role: 'assistant', text: '', toolUses: [{ tool_use_id: 't-done in 3s', tool: 'Bash', input: {}, text: 'done in 3s' }] },
+  { role: 'assistant', text: 'Second reply', toolUses: [] },
+]
+
+test('arguments pick a reply or a tool output', async () => {
+  expect(parseQuoteArgs('')).toEqual({ kind: 'reply', position: 1 })
+  expect(parseQuoteArgs(' 3 ')).toEqual({ kind: 'reply', position: 3 })
+  expect(parseQuoteArgs('tool')).toEqual({ kind: 'tool', position: 1 })
+  expect(parseQuoteArgs('tool 2')).toEqual({ kind: 'tool', position: 2 })
+  expect(parseQuoteArgs('0')).toBe(undefined)
+  expect(parseQuoteArgs('abc')).toBe(undefined)
+  expect(parseQuoteArgs('2 3')).toBe(undefined)
+})
+
+test('a quote keeps the first 3 non-empty lines and marks the cut', async () => {
+  const quote = formatQuote('line one\n\nline two\nline three\nline four')
+
+  expect(quote).toBe('> line one\n> line two\n> line three …\n\n')
+  expect(formatQuote('only line')).toBe('> only line\n\n')
+  expect(formatQuote('x'.repeat(200))).toBe(`> ${'x'.repeat(160)}…\n\n`)
+})
+
+test('replies and tool outputs are counted back from the newest', async () => {
+  expect(findQuotedText(TRANSCRIPT, { kind: 'reply', position: 1 })).toBe('Second reply')
+  expect(findQuotedText(TRANSCRIPT, { kind: 'reply', position: 2 })).toBe('First reply')
+  expect(findQuotedText(TRANSCRIPT, { kind: 'reply', position: 3 })).toBe(undefined)
+  expect(findQuotedText(TRANSCRIPT, { kind: 'tool', position: 1 })).toBe('done in 3s')
+  expect(findQuotedText(TRANSCRIPT, { kind: 'tool', position: 2 })).toBe('rows: 12')
+})
+
+test('/quote 2 puts the second-latest reply in the prompt box', async ($, on) => {
+  const filledTexts: string[] = []
+  on('command.register', () => ({ value: { command: 'quote' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.messages', () => ({ value: TRANSCRIPT }))
+  on('prompt.fill', (_, e) => {
+    filledTexts.push(e.text)
+
+    return { isFilled: true, text: e.text, cursor: e.text.length }
+  })
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const result = await $.command.run({
+    command: 'quote',
+    args: '2',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 120 },
+  })
+
+  expect(filledTexts).toEqual(['> First reply\n\n'])
+  expect(result.text).toBe('Quote added to the prompt box.')
+})
+
+test('/quote with a mouse selection quotes exactly the selected lines', async ($, on) => {
+  const filledTexts: string[] = []
+  on('command.register', () => ({ value: { command: 'quote' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.messages', () => ({ value: TRANSCRIPT }))
+  on('ui.selection', () => ({ value: { text: '  - link A: 40%\n\n  - link B: 75%' } }))
+  on('prompt.fill', (_, e) => {
+    filledTexts.push(e.text)
+
+    return { isFilled: true, text: e.text, cursor: e.text.length }
+  })
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.command.run({
+    command: 'quote',
+    args: '',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: true, columns: 120 },
+  })
+
+  expect(filledTexts).toEqual(['> - link A: 40%\n> - link B: 75%\n\n'])
+})
