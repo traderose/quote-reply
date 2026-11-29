@@ -25,3 +25,17 @@ Answer `y` to add the marketplace, then pick a scope. From a shell: `claude plug
 A quote from a reply keeps its first 3 lines and ends in `…` where it is cut. A quote from a selection keeps every line you selected. Claude still sees the whole conversation, so the quote only has to show which part you mean.
 
 Mouse selection and the `reply` link need fullscreen mode: run `/tui fullscreen` (and `/tui default` to go back). `/quote` with a number works in either mode.
+
+## What it reads and sends
+
+The mod sends nothing anywhere: it makes no network calls, runs no programs, writes no files and keeps nothing after the session.
+
+| What | Claude Code call | Why |
+|---|---|---|
+| Reads the conversation | `$.session.messages` | `/quote` and `/quote tool` find the reply or tool output to quote, on your machine |
+| Reads your mouse selection | `$.ui.selection` (Claude Code's own call, not another plugin's) | `/quote` quotes the lines you selected |
+| Writes to your prompt box | `$.prompt.fill` | Puts the quote where you type; you decide whether to send it |
+| Adds the `/quote` command | `$.command.register` | Its hook on `command.run` answers only its own `/quote` command and leaves every other command alone |
+| Adds the `reply` link | `ui.render` on `AssistantMessage` | Draws a link under each reply and leaves the reply's text unchanged |
+
+A quote reaches Claude only when you send the prompt yourself, as part of your own message.
