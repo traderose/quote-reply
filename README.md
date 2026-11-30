@@ -2,6 +2,8 @@
 
 Reply to a specific earlier message in Claude Code, the way you quote-reply in a chat app. The mod puts a `> ` quote in your prompt box and you type your answer under it.
 
+![/quote 2 quotes an earlier reply into the prompt box, then /quote tool quotes the last tool output](docs/demo.gif)
+
 ## Install
 
 At the prompt of a Claude Code terminal session:
