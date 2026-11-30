@@ -86,6 +86,68 @@ test('/quote with a mouse selection quotes exactly the selected lines', async ($
   expect(filledTexts).toEqual(['> - link A: 40%\n> - link B: 75%\n\n'])
 })
 
+async function runQuoteCommand(
+  $: Parameters<Parameters<typeof test>[1]>[0],
+  on: Parameters<Parameters<typeof test>[1]>[1],
+  commandArgs: string,
+  options: { messages?: unknown; isFillAccepted?: boolean } = {},
+) {
+  const filledTexts: string[] = []
+  on('command.register', () => ({ value: { command: 'quote' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.messages', () => ({ value: (options.messages ?? TRANSCRIPT) as SessionMessage[] }))
+  on('prompt.fill', (_, e) => {
+    filledTexts.push(e.text)
+
+    if (options.isFillAccepted === false) {
+      return { isFilled: false, reason: 'the prompt box is busy' }
+    }
+
+    return { isFilled: true, text: e.text, cursor: e.text.length }
+  })
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const result = await $.command.run({
+    command: 'quote',
+    args: commandArgs,
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 120 },
+  })
+
+  return { filledTexts, result }
+}
+
+test('/quote with arguments it cannot read shows the usage and fills nothing', async ($, on) => {
+  const { filledTexts, result } = await runQuoteCommand($, on, 'abc')
+
+  expect(filledTexts).toEqual([])
+  expect(result.text).toBe(
+    'Usage: /quote (your mouse selection, else the last reply), /quote 3 (third-latest reply), /quote tool (last tool output), /quote tool 2',
+  )
+})
+
+test('/quote past the oldest reply says so and fills nothing', async ($, on) => {
+  const { filledTexts, result } = await runQuoteCommand($, on, '5')
+
+  expect(filledTexts).toEqual([])
+  expect(result.text).toBe('No reply number 5 in the last 400 messages.')
+})
+
+test('/quote tool when the transcript cannot be read says so and fills nothing', async ($, on) => {
+  const { filledTexts, result } = await runQuoteCommand($, on, 'tool', {
+    messages: { deny: 'a compaction is still landing' },
+  })
+
+  expect(filledTexts).toEqual([])
+  expect(result.text).toBe('No tool output number 1 in the last 400 messages.')
+})
+
+test('/quote says so when the prompt box does not take the quote', async ($, on) => {
+  const { result } = await runQuoteCommand($, on, '1', { isFillAccepted: false })
+
+  expect(result.text).toBe('Could not write to the prompt box.')
+})
+
 test('clicking the reply link under a reply puts that reply in the prompt box', async ($, on) => {
   const filledTexts: string[] = []
   on('ui.render', ($, e) => {
