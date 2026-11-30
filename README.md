@@ -4,6 +4,8 @@ Reply to a specific earlier message in Claude Code, the way you quote-reply in a
 
 ![/quote 2 quotes an earlier reply into the prompt box, then /quote tool quotes the last tool output](docs/demo.gif)
 
+![Clicking reply under a Claude reply quotes it; selecting two lines with the mouse and running /quote quotes just those lines](docs/demo-mouse.gif)
+
 ## Install
 
 At the prompt of a Claude Code terminal session:
