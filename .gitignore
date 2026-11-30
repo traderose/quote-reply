@@ -1,0 +1,3 @@
+# API types Claude Code writes when a session loads the plugin; see scripts/check.sh
+plugin/.claude-plugin/types/
+.DS_Store

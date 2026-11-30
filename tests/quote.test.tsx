@@ -1,5 +1,6 @@
 import type { SessionMessage } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
+import type { TestBody } from 'claude-code/testing'
 
 import { findQuotedText, formatQuote, parseQuoteArgs } from '../plugin/hooks/quote'
 
@@ -95,8 +96,8 @@ test('/quote with a mouse selection quotes exactly the selected lines', async ($
 })
 
 async function runQuoteCommand(
-  $: Parameters<Parameters<typeof test>[1]>[0],
-  on: Parameters<Parameters<typeof test>[1]>[1],
+  $: Parameters<TestBody>[0],
+  on: Parameters<TestBody>[1],
   commandArgs: string,
   options: { messages?: unknown; isFillAccepted?: boolean } = {},
 ) {
