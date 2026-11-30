@@ -2,14 +2,25 @@ import type { CommandRunResult, EngineInterface, Register } from 'claude-code'
 
 import { findQuotedText, formatQuote, formatSelectionQuote, parseQuoteArgs } from './quote'
 
+const FILL_REFUSED_TEXT = 'Could not write to the prompt box.'
+
 async function fillPrompt($: EngineInterface, quote: string): Promise<CommandRunResult> {
   const filled = await $.prompt.fill({ text: quote, mode: 'insert' })
 
   if (!filled.isFilled) {
-    return { text: 'Could not write to the prompt box.', isTextDisplayOnly: true }
+    return { text: FILL_REFUSED_TEXT, isTextDisplayOnly: true }
   }
 
   return { text: 'Quote added to the prompt box.', isTextDisplayOnly: true }
+}
+
+// A link press has no command output to answer in, so a refused fill is shown as a toast.
+async function fillPromptFromLink($: EngineInterface, quote: string): Promise<void> {
+  const filled = await $.prompt.fill({ text: quote, mode: 'insert' })
+
+  if (!filled.isFilled) {
+    $.ui.toast(FILL_REFUSED_TEXT)
+  }
 }
 
 const TRANSCRIPT_ROWS_READ = 400
@@ -75,7 +86,7 @@ export const register: Register = on => {
             key="reply"
             text={REPLY_LINK_MARKDOWN}
             pressableLinks={[REPLY_LINK_HREF]}
-            onLinkPress={() => $.prompt.fill({ text: formatQuote(replyText), mode: 'insert' })}
+            onLinkPress={() => fillPromptFromLink($, formatQuote(replyText))}
           />
         </Box>
       </Box>

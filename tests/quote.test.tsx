@@ -182,3 +182,30 @@ test('clicking the reply link under a reply puts that reply in the prompt box', 
   expect(filledTexts).toEqual(['> Line one\n> Line two\n\n'])
   await ui.unmount()
 })
+
+test('a reply link click that the prompt box does not take shows a toast', async ($, on) => {
+  const toastTexts: string[] = []
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+
+    return <Text>engine row</Text>
+  })
+  on('prompt.fill', () => ({ isFilled: false, reason: 'the prompt box is busy' }))
+  on('ui.toast', (_, e) => {
+    toastTexts.push(e.text)
+
+    return { value: undefined }
+  })
+
+  const ui = await $.ui.mount({
+    plugin: 'quote-reply',
+    component: 'AssistantMessage',
+    requestId: 'message-1',
+    surface: 'terminal',
+    props: { text: 'Line one', isFirstOfReply: true },
+  })
+
+  await ui.press({ key: 'reply', link: { href: 'https://github.com/traderose/quote-reply#use' } })
+  expect(toastTexts).toEqual(['Could not write to the prompt box.'])
+  await ui.unmount()
+})
