@@ -39,17 +39,29 @@ export function parseQuoteArgs(args: string): QuoteTarget | undefined {
 }
 
 /**
- * Turns a message into a quote block: its first 3 non-empty lines, each
- * prefixed "> ", long lines and a longer message cut with an ellipsis, and a
- * blank line after it so the reply is typed underneath. A reply's Markdown is
- * drawn on screen without its code fences and heading marks, so the quote
- * leaves them out too.
+ * Turns a reply into a quote block. A reply's Markdown is drawn on screen
+ * without its code fences and heading marks, so the quote leaves them out too.
+ */
+export function formatReplyQuote(replyText: string): string {
+  const shownText = replyText
+    .split('\n')
+    .filter(line => !CODE_FENCE_LINE.test(line))
+    .map(line => line.replace(HEADING_MARK, '$1'))
+    .join('\n')
+
+  return formatQuote(shownText)
+}
+
+/**
+ * Turns text into a quote block as it is: its first 3 non-empty lines, each
+ * prefixed "> ", long lines and a longer text cut with an ellipsis, and a
+ * blank line after it so the reply is typed underneath. Tool output is quoted
+ * this way, so a shell comment keeps its "#".
  */
 export function formatQuote(text: string): string {
   const lines = text
     .split('\n')
-    .filter(line => !CODE_FENCE_LINE.test(line))
-    .map(line => line.replace(HEADING_MARK, '$1').trimEnd())
+    .map(line => line.trimEnd())
     .filter(line => line.trim() !== '')
   const keptLines = lines.slice(0, QUOTED_LINE_LIMIT).map(cutLongLine)
   const isCut = lines.length > QUOTED_LINE_LIMIT

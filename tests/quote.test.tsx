@@ -2,7 +2,7 @@ import type { SessionMessage } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
 
-import { findQuotedText, formatQuote, parseQuoteArgs } from '../plugin/hooks/quote'
+import { findQuotedText, formatQuote, formatReplyQuote, parseQuoteArgs } from '../plugin/hooks/quote'
 
 const TRANSCRIPT: SessionMessage[] = [
   { role: 'user', text: 'check the router', toolUses: [] },
@@ -33,12 +33,38 @@ test('a quote keeps the first 3 non-empty lines and marks the cut', async () => 
   expect(formatQuote('x'.repeat(200))).toBe(`> ${'x'.repeat(160)}…\n\n`)
 })
 
-test('a quote leaves out code fence lines and heading marks', async () => {
+test('a reply quote leaves out code fence lines and heading marks', async () => {
   const replyWithMarkdown = '## Plan\n\n```ts\nconst limit = 3\n```\nDone'
 
-  expect(formatQuote(replyWithMarkdown)).toBe('> Plan\n> const limit = 3\n> Done\n\n')
-  expect(formatQuote('~~~\nplain text\n~~~')).toBe('> plain text\n\n')
-  expect(formatQuote('#hashtag stays')).toBe('> #hashtag stays\n\n')
+  expect(formatReplyQuote(replyWithMarkdown)).toBe('> Plan\n> const limit = 3\n> Done\n\n')
+  expect(formatReplyQuote('~~~\nplain text\n~~~')).toBe('> plain text\n\n')
+  expect(formatReplyQuote('#hashtag stays')).toBe('> #hashtag stays\n\n')
+})
+
+test('a tool output quote keeps lines that look like Markdown', async () => {
+  expect(formatQuote('# shell comment\n```')).toBe('> # shell comment\n> ```\n\n')
+})
+
+test('/quote on a Markdown reply quotes it as the screen shows it', async ($, on) => {
+  const transcriptWithMarkdown: SessionMessage[] = [
+    { role: 'assistant', text: '## Plan\n```sh\nmake test\n```', toolUses: [] },
+  ]
+  const { filledTexts } = await runQuoteCommand($, on, '1', { messages: transcriptWithMarkdown })
+
+  expect(filledTexts).toEqual(['> Plan\n> make test\n\n'])
+})
+
+test('/quote tool keeps a shell comment in the tool output', async ($, on) => {
+  const transcriptWithComment: SessionMessage[] = [
+    {
+      role: 'assistant',
+      text: '',
+      toolUses: [{ tool_use_id: 't-1', tool: 'Bash', input: {}, text: '# backup job\nrsync done' }],
+    },
+  ]
+  const { filledTexts } = await runQuoteCommand($, on, 'tool', { messages: transcriptWithComment })
+
+  expect(filledTexts).toEqual(['> # backup job\n> rsync done\n\n'])
 })
 
 test('replies and tool outputs are counted back from the newest', async () => {

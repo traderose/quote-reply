@@ -1,6 +1,6 @@
 import type { CommandRunResult, EngineInterface, Register } from 'claude-code'
 
-import { findQuotedText, formatQuote, formatSelectionQuote, parseQuoteArgs } from './quote'
+import { findQuotedText, formatQuote, formatReplyQuote, formatSelectionQuote, parseQuoteArgs } from './quote'
 
 const FILL_REFUSED_TEXT = 'Could not write to the prompt box.'
 
@@ -65,7 +65,9 @@ export const register: Register = on => {
       return { text: `No ${what} number ${target.position} in the last ${TRANSCRIPT_ROWS_READ} messages.`, isTextDisplayOnly: true }
     }
 
-    return fillPrompt($, formatQuote(quotedText))
+    const quote = target.kind === 'reply' ? formatReplyQuote(quotedText) : formatQuote(quotedText)
+
+    return fillPrompt($, quote)
   })
 
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
@@ -86,7 +88,7 @@ export const register: Register = on => {
             key="reply"
             text={REPLY_LINK_MARKDOWN}
             pressableLinks={[REPLY_LINK_HREF]}
-            onLinkPress={() => fillPromptFromLink($, formatQuote(replyText))}
+            onLinkPress={() => fillPromptFromLink($, formatReplyQuote(replyText))}
           />
         </Box>
       </Box>
