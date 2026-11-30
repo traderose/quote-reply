@@ -3,6 +3,8 @@ import type { SessionMessage } from 'claude-code'
 const QUOTED_LINE_LIMIT = 3
 const QUOTED_LINE_WIDTH = 160
 const ELLIPSIS = '…'
+const CODE_FENCE_LINE = /^\s*(```|~~~)/
+const HEADING_MARK = /^(\s*)#{1,6}\s+/
 
 export type QuoteTarget =
   | { kind: 'reply'; position: number }
@@ -39,12 +41,15 @@ export function parseQuoteArgs(args: string): QuoteTarget | undefined {
 /**
  * Turns a message into a quote block: its first 3 non-empty lines, each
  * prefixed "> ", long lines and a longer message cut with an ellipsis, and a
- * blank line after it so the reply is typed underneath.
+ * blank line after it so the reply is typed underneath. A reply's Markdown is
+ * drawn on screen without its code fences and heading marks, so the quote
+ * leaves them out too.
  */
 export function formatQuote(text: string): string {
   const lines = text
     .split('\n')
-    .map(line => line.trimEnd())
+    .filter(line => !CODE_FENCE_LINE.test(line))
+    .map(line => line.replace(HEADING_MARK, '$1').trimEnd())
     .filter(line => line.trim() !== '')
   const keptLines = lines.slice(0, QUOTED_LINE_LIMIT).map(cutLongLine)
   const isCut = lines.length > QUOTED_LINE_LIMIT

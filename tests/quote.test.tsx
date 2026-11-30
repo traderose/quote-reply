@@ -32,6 +32,14 @@ test('a quote keeps the first 3 non-empty lines and marks the cut', async () => 
   expect(formatQuote('x'.repeat(200))).toBe(`> ${'x'.repeat(160)}…\n\n`)
 })
 
+test('a quote leaves out code fence lines and heading marks', async () => {
+  const replyWithMarkdown = '## Plan\n\n```ts\nconst limit = 3\n```\nDone'
+
+  expect(formatQuote(replyWithMarkdown)).toBe('> Plan\n> const limit = 3\n> Done\n\n')
+  expect(formatQuote('~~~\nplain text\n~~~')).toBe('> plain text\n\n')
+  expect(formatQuote('#hashtag stays')).toBe('> #hashtag stays\n\n')
+})
+
 test('replies and tool outputs are counted back from the newest', async () => {
   expect(findQuotedText(TRANSCRIPT, { kind: 'reply', position: 1 })).toBe('Second reply')
   expect(findQuotedText(TRANSCRIPT, { kind: 'reply', position: 2 })).toBe('First reply')
