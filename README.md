@@ -26,7 +26,11 @@ Answer `y` to add the marketplace, then pick a scope. From a shell: `claude plug
 
 A quote from a reply keeps its first 3 lines and ends in `…` where it is cut. A quote from a selection keeps every line you selected. Claude still sees the whole conversation, so the quote only has to show which part you mean.
 
-Everything here works in both the default and the fullscreen terminal mode.
+Everything here works in both the default and the fullscreen terminal mode. A selection counts until your next prompt or command has run; after that, `/quote` quotes the latest reply again. A quote leaves out code fence lines and heading marks, as the screen shows the reply without them.
+
+## Requirements
+
+Claude Code with mods (function hooks). The mod API is early access and can change between Claude Code releases. This version is tested with Claude Code 2.1.332.
 
 ## What the mod sends and where
 
@@ -60,4 +64,4 @@ All of them are Claude Code's own mod API. None comes from another plugin, and t
 
 ## Development
 
-The plugin itself is in `plugin/`, which is the folder to submit to the plugin directory. Tests are in `tests/`, outside the plugin, and run with `scripts/test.sh`.
+The plugin itself is in `plugin/`, which is the folder to submit to the plugin directory. Tests are in `tests/`, outside the plugin, and run with `scripts/test.sh`. Before a release, `scripts/check.sh` runs the validation, the type check and the tests. The type check needs the API types Claude Code writes into `plugin/.claude-plugin/types/` the first time you run `claude --plugin-dir plugin` in this folder; they are generated, so git ignores them.
