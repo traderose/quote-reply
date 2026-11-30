@@ -12,4 +12,4 @@ Enter
 Wait+Screen@120s /zz/
 Sleep 1500ms
 Show
-Sleep 18s
+Sleep 20s

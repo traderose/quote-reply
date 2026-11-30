@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Records the mouse demo: vhs attaches a terminal running tmux, this script drives Claude Code inside it.
 set -u
+zmodload zsh/datetime
 cd "${0:A:h}"
 driver=./demo-tmux.sh
 
@@ -43,11 +44,13 @@ until awk '/^Wait/ { seen_wait = 1; next } seen_wait { found = 1 } END { exit !f
 "$driver" key BSpace
 "$driver" show | grep -q 'weekly limit' && echo 'banner still on screen'
 until grep -q '^Show' vhs.log; do sleep 0.1; done
-sleep 0.8
+print "show $EPOCHREALTIME" > events.log
+sleep 2.2
 
 names_prompt_row=$(find_row 'Suggest three names')
 names_reply_row=$(find_row '^  reply' "$names_prompt_row")
 echo "names reply link row: $names_reply_row"
+print "click $EPOCHREALTIME" >> events.log
 "$driver" click 5 "$names_reply_row"
 sleep 1.5
 "$driver" type "Which one is easiest to say? One sentence." enter
@@ -57,8 +60,11 @@ sleep 1.5
 first_file_row=$(find_row '(config|Config)\.ts')
 last_file_row=$(find_row 'README\.md' "$first_file_row")
 echo "file rows: $first_file_row to $last_file_row"
+print "drag_start $EPOCHREALTIME" >> events.log
 "$driver" drag 3 "$first_file_row" 13 "$last_file_row"
+print "drag_end $EPOCHREALTIME" >> events.log
 sleep 2
+print "quote_typed $EPOCHREALTIME" >> events.log
 "$driver" type "/quote" enter
 sleep 1.5
 "$driver" type "Add a LICENSE file next to these."
